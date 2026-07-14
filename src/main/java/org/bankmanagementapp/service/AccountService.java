@@ -25,11 +25,11 @@ public interface AccountService {
 	
 	ResponseEntity<ResponseStructure<Account>> transferAmount(TransferRequest request);
 	
-	ResponseEntity<ResponseStructure<Account>> getAccountByBankId(Integer bankId);
+	ResponseEntity<ResponseStructure<List<Account>>> getAccountByBankId(Integer bankId);
 	
 	ResponseEntity<ResponseStructure<List<Account>>> getAccountByType(AccountType accounttype);
 	
-	ResponseEntity<ResponseStructure<Account>> getAccountByBalanceGreaterThanValue(Double amount);
+	ResponseEntity<ResponseStructure<List<Account>>> getAccountByBalanceGreaterThanValue(Double amount);
 	
 	ResponseEntity<ResponseStructure<Page<Account>>> getAccountByPagination(Integer pageNumber, Integer pageSize, String fieldName);
 }

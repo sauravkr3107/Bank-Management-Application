@@ -11,11 +11,11 @@ public interface AccountRepository extends JpaRepository<Account, Integer> {
 
 	Optional<Account> findByAccountNumber(String senderAccountNumber);
 
-	Optional<Account> findByBankBankId(Integer bankId);
+	List<Account> findByBankBankId(Integer bankId);
 
 	List<Account> findByAccountType(AccountType accountType);
 
-	Optional<Account> findByBalanceGreaterThan(Double amount);
+	List<Account> findByBalanceGreaterThan(Double amount);
 
 	boolean existsByBankBankId(Integer bankId);
 

@@ -63,7 +63,7 @@ public class AccountController {
 	}
 
 	@GetMapping("/bankId/{bankId}")
-	public ResponseEntity<ResponseStructure<Account>> getAccountByBankId(@PathVariable Integer bankId) {
+	public ResponseEntity<ResponseStructure<List<Account>>> getAccountByBankId(@PathVariable Integer bankId) {
 		return accountService.getAccountByBankId(bankId);
 	}
 
@@ -73,7 +73,7 @@ public class AccountController {
 	}
 
 	@GetMapping("/amount/{amount}")
-	public ResponseEntity<ResponseStructure<Account>> getAccountByBalanceGreaterThanValue(@PathVariable Double amount) {
+	public ResponseEntity<ResponseStructure<List<Account>>> getAccountByBalanceGreaterThanValue(@PathVariable Double amount) {
 		return accountService.getAccountByBalanceGreaterThanValue(amount);
 	}
 

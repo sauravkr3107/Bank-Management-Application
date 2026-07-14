@@ -218,17 +218,17 @@ public class AccountServiceImpl implements AccountService {
 	}
 
 	@Override
-	public ResponseEntity<ResponseStructure<Account>> getAccountByBankId(Integer bankId) {
+	public ResponseEntity<ResponseStructure<List<Account>>> getAccountByBankId(Integer bankId) {
 		
-		Optional<Account> account = accountRepository.findByBankBankId(bankId);
+		List<Account> account = accountRepository.findByBankBankId(bankId);
 		
-		ResponseStructure<Account> response = new ResponseStructure<Account>();
+		ResponseStructure<List<Account>> response = new ResponseStructure<List<Account>>();
 		
-		if (account.isPresent()) {
+		if (!account.isEmpty()) {
 			
 			response.setStatusCode(HttpStatus.OK.value());
 			response.setMessage("Account retrieved successfully");
-			response.setData(account.get());
+			response.setData(account);
 			
 			return new ResponseEntity<>(response, HttpStatus.OK);
 		}
@@ -259,17 +259,17 @@ public class AccountServiceImpl implements AccountService {
 	}
 
 	@Override
-	public ResponseEntity<ResponseStructure<Account>> getAccountByBalanceGreaterThanValue(Double amount) {
+	public ResponseEntity<ResponseStructure<List<Account>>> getAccountByBalanceGreaterThanValue(Double amount) {
 		
-		Optional<Account> account = accountRepository.findByBalanceGreaterThan(amount);
+		List<Account> account = accountRepository.findByBalanceGreaterThan(amount);
 		
-		ResponseStructure<Account> response = new ResponseStructure<Account>();
+		ResponseStructure<List<Account>> response = new ResponseStructure<List<Account>>();
 		
-		if (account.isPresent()) {
+		if (!account.isEmpty()) {
 			
 			response.setStatusCode(HttpStatus.OK.value());
 			response.setMessage("Account retrieved successfully");
-			response.setData(account.get());
+			response.setData(account);
 			
 			return new ResponseEntity<>(response, HttpStatus.OK);
 		}
