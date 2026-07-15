@@ -28,10 +28,8 @@ public class Bank {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer bankId;
 	private String bankName;
-	@Column(unique = true)
 	private String ifsc;
 	private String branchName;
-	@Column(unique = true)
 	private String contact;
 	
 	@JoinColumn
