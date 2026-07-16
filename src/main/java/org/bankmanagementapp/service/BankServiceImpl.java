@@ -110,7 +110,7 @@ public class BankServiceImpl implements BankService {
 			bankRepository.delete(bank.get());
 			
 			response.setStatusCode(HttpStatus.OK.value());
-			response.setMessage("Book record deleted successfully");
+			response.setMessage("Bank record deleted successfully");
 			response.setData("Success");
 			
 			return new ResponseEntity<>(response, HttpStatus.OK);

@@ -78,8 +78,8 @@ public class AccountController {
 	}
 
 	@GetMapping("/page/{pageNumber}/{pageSize}/{fieldName}")
-	public ResponseEntity<ResponseStructure<Page<Account>>> getAccountByPagination(@PathVariable Integer pageNumber,
+	public ResponseEntity<ResponseStructure<Page<Account>>> getAccountByPaginationAndSorting(@PathVariable Integer pageNumber,
 			@PathVariable Integer pageSize, @PathVariable String fieldName) {
-		return accountService.getAccountByPagination(pageNumber, pageSize, fieldName);
+		return accountService.getAccountByPaginationAndSorting(pageNumber, pageSize, fieldName);
 	}
 }

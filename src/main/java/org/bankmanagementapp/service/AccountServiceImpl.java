@@ -279,7 +279,7 @@ public class AccountServiceImpl implements AccountService {
 	}
 
 	@Override
-	public ResponseEntity<ResponseStructure<Page<Account>>> getAccountByPagination(Integer pageNumber, Integer pageSize,
+	public ResponseEntity<ResponseStructure<Page<Account>>> getAccountByPaginationAndSorting(Integer pageNumber, Integer pageSize,
 			String fieldName) {
 		
 		Page<Account> page = accountRepository.findAll(PageRequest.of(pageNumber, pageSize, Sort.by(fieldName).descending()));

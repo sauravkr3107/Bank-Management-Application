@@ -31,5 +31,5 @@ public interface AccountService {
 	
 	ResponseEntity<ResponseStructure<List<Account>>> getAccountByBalanceGreaterThanValue(Double amount);
 	
-	ResponseEntity<ResponseStructure<Page<Account>>> getAccountByPagination(Integer pageNumber, Integer pageSize, String fieldName);
+	ResponseEntity<ResponseStructure<Page<Account>>> getAccountByPaginationAndSorting(Integer pageNumber, Integer pageSize, String fieldName);
 }
