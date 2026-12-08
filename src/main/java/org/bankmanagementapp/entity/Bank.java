@@ -36,6 +36,6 @@ public class Bank {
 	private Address address;
 	
 	@JsonIgnore
-	@OneToMany(mappedBy = "bank", cascade = CascadeType.ALL)
+	@OneToMany(mappedBy = "bank")
 	private List<Account> acc;
 }
