@@ -2,6 +2,17 @@
 
 A **Bank Management System** developed using Java and Spring Boot that provides RESTful APIs to manage banks, customer accounts, and banking transactions. The application uses Spring Data JPA and Hibernate for database operations and PostgreSQL for persistent data storage.
 
+## Swagger UI
+
+Set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` for PostgreSQL. To run locally on port 8097 in PowerShell:
+
+```powershell
+$env:PORT = "8097"
+.\mvnw.cmd spring-boot:run
+```
+
+Open [Swagger UI](http://localhost:8097/swagger-ui/index.html) or [OpenAPI JSON](http://localhost:8097/v3/api-docs). Start with `POST /bank` using a 10-digit contact and a 6-digit address pincode. Use the returned `bankId` in `POST /account` as `"bank": {"bankId": 1}`, replacing `1` with your ID. Omit generated IDs when creating records.
+
 ## 🚀 Technologies Used
 
 - **Java** – Core programming language

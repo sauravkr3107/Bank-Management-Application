@@ -8,6 +8,7 @@ import org.bankmanagementapp.dto.TransferRequest;
 import org.bankmanagementapp.entity.Account;
 import org.bankmanagementapp.entity.AccountType;
 import org.bankmanagementapp.entity.Bank;
+import org.bankmanagementapp.exceptions.DuplicateRecordException;
 import org.bankmanagementapp.exceptions.IdNotFoundException;
 import org.bankmanagementapp.exceptions.NoRecordAvailableException;
 import org.bankmanagementapp.repository.AccountRepository;
@@ -32,9 +33,16 @@ public class AccountServiceImpl implements AccountService {
 	
 	@Override
 	public ResponseEntity<ResponseStructure<Account>> saveAccount(Account account) {
+		if (account.getBank() == null || account.getBank().getBankId() == null) {
+			throw new IllegalArgumentException("Bank ID is required");
+		}
+		if (account.getAccountNumber() == null || account.getAccountNumber().isBlank()
+				|| account.getAccountType() == null || account.getBalance() == null || !Double.isFinite(account.getBalance())) {
+			throw new IllegalArgumentException("Account number, account type and a valid balance are required");
+		}
 		
 		if (accountRepository.existsByAccountNumber(account.getAccountNumber())) {
-			throw new RuntimeException("Account number already exists");
+			throw new DuplicateRecordException("Account number already exists");
 		}
 		
 		Integer bankId = account.getBank().getBankId();
@@ -45,15 +53,15 @@ public class AccountServiceImpl implements AccountService {
 	    	account.setBank(bank.get());
 	    }
 	    else {
-	    	throw new RuntimeException("Bank not found");
+			throw new IdNotFoundException("Bank not found");
 	    }
 	    
 	    if (account.getAccountType() == AccountType.SAVINGS && account.getBalance() < 1000) {
-	    	throw new RuntimeException("Minimum balance for Saving Account is 1000");
+			throw new IllegalArgumentException("Minimum balance for Saving Account is 1000");
 	    }
 	    
 	    if (account.getAccountType() == AccountType.CURRENT && account.getBalance() < 5000) {
-	    	throw new RuntimeException("Minimum balance for Current Account is 5000");
+			throw new IllegalArgumentException("Minimum balance for Current Account is 5000");
 	    }
 		
 		Account savedAccount = accountRepository.save(account);
@@ -127,8 +135,8 @@ public class AccountServiceImpl implements AccountService {
 		Optional<Account> opt = accountRepository.findByAccountNumber(accountNumber);
 		ResponseStructure<Account> response = new ResponseStructure<Account>();
 		
-		if (amount <= 0.0) {
-			throw new RuntimeException("Deposit amount must be greater than zero");
+		if (!Double.isFinite(amount) || amount <= 0.0) {
+			throw new IllegalArgumentException("Deposit amount must be greater than zero");
 		}
 		
 		if (opt.isPresent()) {
@@ -153,8 +161,8 @@ public class AccountServiceImpl implements AccountService {
 		Optional<Account> opt = accountRepository.findByAccountNumber(accountNumber);
 		ResponseStructure<Account> response = new ResponseStructure<Account>();
 		
-		if (amount <= 0.0) {
-			throw new RuntimeException("Withdraw amount must be greater than zero");
+		if (!Double.isFinite(amount) || amount <= 0.0) {
+			throw new IllegalArgumentException("Withdraw amount must be greater than zero");
 		}
 		
 		if (opt.isPresent()) {
@@ -162,7 +170,7 @@ public class AccountServiceImpl implements AccountService {
 			Account account = opt.get();
 			
 			if (account.getBalance() < amount) {
-				throw new RuntimeException("Insufficient balance");
+				throw new IllegalArgumentException("Insufficient balance");
 			}
 			
 			account.setBalance(account.getBalance() - amount);
@@ -183,38 +191,41 @@ public class AccountServiceImpl implements AccountService {
 	@Override
 	public ResponseEntity<ResponseStructure<Account>> transferAmount(TransferRequest request) {
 		
+		if (request.getSenderAccountNumber() == null || request.getReceiverAccountNumber() == null) {
+			throw new IllegalArgumentException("Sender and receiver account numbers are required");
+		}
+		if (request.getSenderAccountNumber().equals(request.getReceiverAccountNumber())) {
+			throw new IllegalArgumentException("Sender and receiver accounts must be different");
+		}
 		Optional<Account> sender = accountRepository.findByAccountNumber(request.getSenderAccountNumber());
 		
 		Optional<Account> receiver = accountRepository.findByAccountNumber(request.getReceiverAccountNumber());
 		
 		ResponseStructure<Account> response = new ResponseStructure<Account>();
 		
-		if (request.getAmount() <= 0.0) {
+		if (request.getAmount() == null || !Double.isFinite(request.getAmount()) || request.getAmount() <= 0.0) {
 			throw new IllegalArgumentException("Transfer amount should be greater than zero");
 		}
 		
+		if (sender.isEmpty() || receiver.isEmpty()) {
+			throw new NoRecordAvailableException("No record found in Database");
+		}
+
 		if (sender.get().getBalance() < request.getAmount()) {
 			throw new IllegalArgumentException("Insufficient balance");
 		}
 		
-		if (sender.isPresent() && receiver.isPresent()) {
-			
-			sender.get().setBalance(sender.get().getBalance() - request.getAmount());
-			
-			receiver.get().setBalance(receiver.get().getBalance() + request.getAmount());
-			
-			accountRepository.save(sender.get());
-			accountRepository.save(receiver.get());
-			
-			response.setStatusCode(HttpStatus.OK.value());
-			response.setMessage("Amount transferred successfully");
-			response.setData(sender.get());
-			
-			return new ResponseEntity<>(response, HttpStatus.OK);
-		}
-		else {
-			throw new NoRecordAvailableException("No record found in Database");
-		}
+		sender.get().setBalance(sender.get().getBalance() - request.getAmount());
+		receiver.get().setBalance(receiver.get().getBalance() + request.getAmount());
+
+		accountRepository.save(sender.get());
+		accountRepository.save(receiver.get());
+
+		response.setStatusCode(HttpStatus.OK.value());
+		response.setMessage("Amount transferred successfully");
+		response.setData(sender.get());
+
+		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
 	@Override

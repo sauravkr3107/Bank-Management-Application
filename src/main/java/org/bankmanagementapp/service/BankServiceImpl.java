@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.bankmanagementapp.dto.ResponseStructure;
 import org.bankmanagementapp.entity.Bank;
+import org.bankmanagementapp.exceptions.DuplicateRecordException;
 import org.bankmanagementapp.exceptions.IdNotFoundException;
 import org.bankmanagementapp.exceptions.NoRecordAvailableException;
 import org.bankmanagementapp.repository.AccountRepository;
@@ -30,14 +31,14 @@ public class BankServiceImpl implements BankService {
 	public ResponseEntity<ResponseStructure<Bank>> saveBank(Bank bank) {
 		
 		if (bankRepository.existsByIfsc(bank.getIfsc())) {
-			throw new RuntimeException("IFSC code already exists");
+			throw new DuplicateRecordException("IFSC code already exists");
 		}
 		
 		if (bankRepository.existsByContact(bank.getContact())) {
-			throw new RuntimeException("Contact number already exists");
+			throw new DuplicateRecordException("Contact number already exists");
 		}
 		
-		if (!bank.getContact().matches("\\d{10}")) {
+		if (bank.getContact() == null || !bank.getContact().matches("\\d{10}")) {
 			throw new IllegalArgumentException("Contact number must be exactly 10 digits");
 		}
 		
@@ -45,7 +46,7 @@ public class BankServiceImpl implements BankService {
 			throw new IllegalArgumentException("Address is mandatory");
 		}
 		
-		if (!bank.getAddress().getPincode().matches("\\d{6}")) {
+		if (bank.getAddress().getPincode() == null || !bank.getAddress().getPincode().matches("\\d{6}")) {
 			throw new IllegalArgumentException("Pincode must be exactly 6 digits");
 		}
 		
