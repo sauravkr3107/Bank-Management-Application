@@ -1,220 +1,164 @@
-# 🏦 Bank Management System
+# Bank Management System
 
-A **Bank Management System** developed using Java and Spring Boot that provides RESTful APIs to manage banks, customer accounts, and banking transactions. The application uses Spring Data JPA and Hibernate for database operations and PostgreSQL for persistent data storage.
+A REST API for managing banks, customer accounts and money transfers, built with Java and Spring Boot.
 
-## Swagger UI
+![Java](https://img.shields.io/badge/Java-25-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-database-4169E1) ![Swagger](https://img.shields.io/badge/OpenAPI-Swagger%20UI-85EA2D)
 
-Set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` for PostgreSQL. To run locally on port 8097 in PowerShell:
+**[Try the live demo (Swagger UI)](https://bank-management-application-production.up.railway.app/swagger-ui/index.html)** · 26 REST endpoints
 
-```powershell
-$env:PORT = "8097"
-.\mvnw.cmd spring-boot:run
+## Highlights
+
+- **Transactional fund transfers:** `@Transactional` keeps the debit and credit together, so a failed transfer is rolled back.
+- **Business rules in the service layer:** minimum opening balance, unique account numbers, sufficient-funds checks.
+- **Consistent error responses:** a global exception handler returns 400, 404, 409 or 500 in one JSON structure.
+- **Flexible queries:** search by IFSC, city, PIN code, account type and balance, with pagination and sorting.
+
+## Tech Stack
+
+| Area | Technology |
+|---|---|
+| Language | Java 25 |
+| Framework | Spring Boot 4.1 (Web MVC) |
+| Persistence | Spring Data JPA, Hibernate |
+| Database | PostgreSQL |
+| API docs | springdoc-openapi (Swagger UI) |
+| Build | Maven, Lombok |
+| Deployment | Railway |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Client --> Controller --> Service --> Repository --> DB[(PostgreSQL)]
+    Service -. errors .-> Handler[GlobalExceptionHandler]
 ```
 
-Open [Swagger UI](http://localhost:8097/swagger-ui/index.html) or [OpenAPI JSON](http://localhost:8097/v3/api-docs). Start with `POST /bank` using a 10-digit contact and a 6-digit address pincode. Use the returned `bankId` in `POST /account` as `"bank": {"bankId": 1}`, replacing `1` with your ID. Omit generated IDs when creating records.
+## Data Model
 
-## 🚀 Technologies Used
-
-- **Java** – Core programming language
-- **Spring Boot** – Application development and configuration
-- **Spring Data JPA** – Database interaction and repository management
-- **Hibernate** – ORM (Object-Relational Mapping)
-- **PostgreSQL** – Relational database management system
-- **REST APIs** – Communication between clients and the backend
-- **Maven** – Dependency management and build automation
-- **Postman** – API testing
-
-## ✨ Features
-
-### 🏦 Bank Management
-- Create and manage bank records.
-- Retrieve bank details by ID.
-- Retrieve bank details using address-related information.
-- Update existing bank information.
-- Delete bank records subject to business rules.
-- Validate bank details before saving.
-
-### 💳 Account Management
-- Create and manage bank accounts.
-- Associate accounts with existing banks.
-- Ensure account numbers are unique.
-- Support savings and current account types.
-- Apply minimum balance requirements according to account type.
-
-### 💰 Transaction Management
-- Deposit money into an account.
-- Withdraw money subject to sufficient balance.
-- Transfer money between accounts.
-- Validate that transaction amounts are greater than zero.
-- Prevent withdrawals and transfers that exceed the available balance.
-
-### ✅ Data Validation and Business Rules
-- Validate IFSC codes and contact number uniqueness.
-- Ensure contact numbers contain exactly 10 digits.
-- Validate that PIN codes contain exactly 6 digits.
-- Require an address when creating a bank.
-- Prevent account creation when the associated bank does not exist.
-- Apply business rules before processing transactions.
-
-## 🏗️ Project Architecture
-
-The application follows a layered architecture to separate responsibilities and improve maintainability.
-
-```text
-Bank Management System
-│
-├── Controller Layer
-│   └── Handles HTTP requests and REST endpoints
-│
-├── Service Layer
-│   └── Implements business logic and validations
-│
-├── Repository Layer
-│   └── Performs database operations using Spring Data JPA
-│
-├── Entity Layer
-│   └── Defines database entities and relationships
-│
-└── Database
-    └── PostgreSQL
+```mermaid
+erDiagram
+    BANK ||--|| ADDRESS : has
+    BANK ||--o{ ACCOUNT : holds
 ```
 
-## 🔄 How It Works
+## Business Rules
 
-1. A client sends an HTTP request to a REST API endpoint.
-2. The controller receives the request and passes it to the service layer.
-3. The service layer executes business logic and validates the request.
-4. The repository layer interacts with PostgreSQL through Spring Data JPA and Hibernate.
-5. The application returns an appropriate HTTP response to the client.
+| Rule | Detail |
+|---|---|
+| Opening balance | Savings: at least 1000. Current: at least 5000 |
+| Account number | Must be unique |
+| Bank | IFSC code and contact number must be unique |
+| Formats | Contact number: 10 digits. PIN code: 6 digits |
+| Deposits and withdrawals | Amount must be positive; no overdrafts |
+| Transfers | Accounts must differ, both must exist, funds must be sufficient |
+| Deleting a bank | Blocked while it has accounts |
 
-## 🛠️ Prerequisites
+## API Reference
 
-Make sure the following tools are installed:
+<details>
+<summary><b>Banks</b> (9 endpoints)</summary>
 
-- Java Development Kit (JDK)
-- Maven
-- PostgreSQL
-- An IDE such as Eclipse or IntelliJ IDEA
-- Postman for API testing
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone <your-github-repository-url>
-```
-
-### 2. Navigate to the Project Directory
-
-```bash
-cd Bank-Management-System
-```
-
-### 3. Create a PostgreSQL Database
-
-Open PostgreSQL and create a database:
-
-```sql
-CREATE DATABASE bank_management;
-```
-
-### 4. Configure Database Properties
-
-Update my `src/main/resources/application.properties` file:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/bank_management
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
-```
-
-Configure `DB_USERNAME` and `DB_PASSWORD` as environment variables before running the application. Keep database credentials out of my source code.
-
-**Note:** `ddl-auto=update` is suitable for local development. For production environments, consider using a database migration tool.
-
-### 5. Run the Application
-
-Using Maven:
-
-```bash
-mvn spring-boot:run
-```
-
-Alternatively, run the main Spring Boot application class from your IDE.
-
-Once the application starts, access the configured API endpoints using Postman.
-
-## 🔗 REST API Endpoints
-
-The following is an example endpoint structure. Replace or adjust the paths and HTTP methods to match your actual controller mappings.
-
-| HTTP Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/banks` | Create a bank |
-| GET | `/api/banks/{bankId}` | Retrieve a bank by ID |
-| GET | `/api/banks` | Retrieve all banks |
-| PUT | `/api/banks/{bankId}` | Update bank details |
-| DELETE | `/api/banks/{bankId}` | Delete a bank |
-| POST | `/api/accounts` | Create an account |
-| GET | `/api/accounts/{accountId}` | Retrieve an account |
-| POST | `/api/accounts/{accountId}/deposit` | Deposit money |
-| POST | `/api/accounts/{accountId}/withdraw` | Withdraw money |
-| POST | `/api/accounts/transfer` | Transfer money |
+| POST | `/bank` | Create a bank with its address |
+| GET | `/bank` | List all banks |
+| GET | `/bank/bankId/{bankId}` | Find by ID |
+| DELETE | `/bank/bankId/{bankId}` | Delete a bank that has no accounts |
+| GET | `/bank/ifsc/{ifsc}` | Find by IFSC code |
+| GET | `/bank/contact/{contact}` | Find by contact number |
+| GET | `/bank/city/{city}` | Find by city |
+| GET | `/bank/address/{addressId}` | Find by address ID |
+| GET | `/bank/page/{pageNumber}/{pageSize}/{fieldName}` | Paginate and sort (descending) |
 
-## 🧪 Testing
+</details>
 
-The REST APIs can be tested using Postman.
+<details>
+<summary><b>Accounts</b> (11 endpoints)</summary>
 
-Test scenarios may include:
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/account` | Open an account |
+| GET | `/account` | List all accounts |
+| GET | `/account/accountId/{accountId}` | Find by ID |
+| DELETE | `/account/accountId/{accountId}` | Delete an account |
+| POST | `/account/accountNumber/{accountNumber}/deposit/{amount}` | Deposit money |
+| POST | `/account/accountNumber/{accountNumber}/withdraw/{amount}` | Withdraw money |
+| POST | `/account/transfer` | Transfer between two accounts |
+| GET | `/account/bankId/{bankId}` | Find by bank |
+| GET | `/account/type/{accountType}` | Find by account type |
+| GET | `/account/amount/{amount}` | Find balances above an amount |
+| GET | `/account/page/{pageNumber}/{pageSize}/{fieldName}` | Paginate and sort (descending) |
 
-- Creating a bank with valid and invalid data.
-- Retrieving existing and non-existing banks.
-- Creating an account with a valid bank association.
-- Testing duplicate account numbers.
-- Depositing and withdrawing valid amounts.
-- Attempting transactions with zero or negative amounts.
-- Attempting withdrawals with insufficient funds.
-- Transferring money between accounts.
-- Validating contact numbers and PIN codes.
+</details>
 
-## 🎯 Learning Outcomes
+<details>
+<summary><b>Addresses</b> (6 endpoints)</summary>
 
-Through this project, I gained practical experience with:
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/address/addressId/{addressId}` | Find by ID |
+| PATCH | `/address/addressId/{addressId}` | Partially update an address |
+| GET | `/address/bankId/{bankId}` | Find by bank ID |
+| GET | `/address/city/{city}` | Find by city |
+| GET | `/address/city/{city}/street/{street}` | Find by city and street |
+| GET | `/address/pincode/{pincode}` | Find by PIN code |
 
-- Developing RESTful web services using Spring Boot.
-- Implementing layered architecture in a Java backend application.
-- Using Spring Data JPA and Hibernate for ORM and database operations.
-- Designing entity relationships and repository interfaces.
-- Connecting a Spring Boot application to PostgreSQL.
-- Implementing business logic and input validation.
-- Testing REST APIs using Postman.
-- Handling database operations through a service and repository layer.
+</details>
 
-## 🔮 Future Enhancements
+## Quick Try
 
-- Implement authentication and role-based authorization using Spring Security.
-- Add transaction history and account statements.
-- Introduce centralized exception handling.
-- Add unit and integration tests.
-- Implement pagination and sorting.
-- Add API documentation using Swagger/OpenAPI.
-- Containerize the application using Docker.
+1. `POST /bank`
+```json
+{"bankName": "Demo Bank", "ifsc": "DEMO0001234", "branchName": "BTM Layout", "contact": "9000000001",
+  "address": {"street": "1st Main", "city": "Bengaluru", "state": "Karnataka", "pincode": "560076"}}
+```
+2. `POST /account`, using the `bankId` returned above
+```json
+{"accountNumber": "100001", "accountHolderName": "Asha", "accountType": "SAVINGS", "balance": 5000, "bank": {"bankId": 1}}
+```
+3. Open a second account, then `POST /account/transfer`
+```json
+{"senderAccountNumber": "100001", "receiverAccountNumber": "100002", "amount": 500}
+```
 
-## 👨‍💻 Author
+The demo database is shared, so use a different IFSC, contact and account number if these already exist.
 
-**Saurav Kumar**
+## Run Locally
 
-Java Backend Developer | Spring Boot | REST APIs | PostgreSQL
+**Requirements:** JDK 25 and PostgreSQL. The Maven wrapper is included.
 
-GitHub: https://github.com/sauravkr3107
+```bash
+git clone https://github.com/sauravkr3107/Bank-Management-Application.git
+cd Bank-Management-Application
 
-LinkedIn: https://www.linkedin.com/in/saurav-kumar-796163237
+# create an empty PostgreSQL database first, then:
+export DB_URL=jdbc:postgresql://localhost:5432/bank_management
+export DB_USERNAME=your_username
+export DB_PASSWORD=your_password
 
----
+./mvnw spring-boot:run
+```
 
-⭐ If you find this project useful, consider giving the repository a star.
+On Windows PowerShell, set variables as `$env:DB_URL="..."` and run `.\mvnw.cmd spring-boot:run`.
+
+Then open http://localhost:8080/swagger-ui/index.html. Set `PORT` to use a different port.
+
+## Tests
+
+```bash
+./mvnw test
+```
+
+Includes tests for the exception handler's response format and an application context test. The context test needs the database settings above.
+
+## Planned Improvements
+
+- Authentication and role-based access with Spring Security
+- Transaction history and account statements
+- Exact money handling with `BigDecimal` and safeguards for concurrent transfers
+- Service-layer unit tests
+
+## Author
+
+**Saurav Kumar** · Java Developer
+[GitHub](https://github.com/sauravkr3107) · [LinkedIn](https://www.linkedin.com/in/saurav-kumar-796163237) · [LeetCode](https://leetcode.com/u/sauravkumar3107/)
